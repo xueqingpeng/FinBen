@@ -1,9 +1,9 @@
 #!/bin/bash
 # EBISU (JF-ICR, JF-TE, JF-KAI) for one model of models.tsv on one GPU of the community queue.
-# The same server and harness calls as run.sbatch, without the paths of one cluster: the repo is the working folder,
+# The same server and harness calls as the cluster runs of this folder, without the paths of one cluster: the repo is the working folder,
 # the weights and the datasets are public and are read without a token, and every file is written below the repo.
 #   sbatch scripts/jp_vllm/community.sbatch [model key]      default: qwen3-8b-nothink
-# Packages (Python 3.12): scripts/jp_vllm/requirements.txt. Nothing is installed, pushed or uploaded here.
+# The harness driver is scripts/jp_vllm/eval_jp.py. Packages (Python 3.12): scripts/jp_vllm/requirements.txt. Nothing is installed, pushed or uploaded here.
 #SBATCH --cpus-per-task=6
 #SBATCH --mem=80G
 set -euo pipefail

@@ -1,0 +1,4 @@
+# Packages for scripts/jp_vllm/community.sbatch (Python 3.12): the vLLM server and the finlm_eval harness in one environment.
+vllm==0.25.0
+transformers==5.19.0
+lm_eval[api] @ git+https://github.com/The-FinAI/finlm_eval@4e19d118cd17925659b7d137f5079dafe90d1440

@@ -21,6 +21,17 @@ MAX_GEN_TOKS=${MAX_GEN_TOKS:-16384}; SEED=${SEED:-1234}; CONCURRENCY=${CONCURREN
 T0=$SECONDS
 step() { echo "[$((SECONDS - T0))s] $*"; }
 
+# 0. the node, written first and also to the job log, so a run that stops early still says where it ran; nothing here can stop the run
+{ echo "== $(date -u +%FT%TZ) job ${SLURM_JOB_ID:-none} kernel $(uname -r) cpus $(nproc) gpus ${CUDA_VISIBLE_DEVICES:-unset}"
+  echo "== memory"; free -g | head -2
+  echo "== disk"; df -h . | tail -1
+  echo "== gpu"; nvidia-smi
+  echo "== huggingface.co: HTTP $(curl -s -o /dev/null -m 20 -w '%{http_code}' https://huggingface.co/api/models/"$REPO")"
+  echo "== python"; python -VV
+  python -c 'import importlib.metadata as m; print("\n".join(sorted({"%s==%s" % (d.metadata["Name"], d.version) for d in m.distributions()}, key=str.lower)))'
+} 2>&1 | tee "$OUT/env.txt" || true
+step "node written"
+
 # 1. before the GPU is used: the packages, the three tasks and their rows
 python "$HERE/eval_jp.py" --resolve-datasets "$OUT/datasets.json" > /dev/null
 python - "$OUT/datasets.json" <<'P'

@@ -43,7 +43,7 @@ for MODEL in "${MODELS[@]}"; do
     
     lm_eval --model vllm \
         --model_args "pretrained=$MODEL,tensor_parallel_size=4,gpu_memory_utilization=0.95,max_model_len=1024,trust_remote_code=True" \
-        --tasks jp_new \
+        --tasks jp \
         --num_fewshot 0 \
         --batch_size auto \
         --output_path ../results/jp \

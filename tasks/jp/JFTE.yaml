@@ -14,8 +14,8 @@ generation_kwargs:
   max_gen_toks: 1024
 
 metric_list:
-  - metric: term_hr
-    aggregation: !function jp_utils.term_hr_agg
+  - metric: term_nested
+    aggregation: !function jp_utils.term_nested_agg
     higher_is_better: true
 
   - metric: term_max_f1

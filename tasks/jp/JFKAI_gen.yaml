@@ -1,0 +1,30 @@
+dataset_name: default
+dataset_path: TheFinAI/jp-kai
+output_type: generate_until
+doc_to_target: '{{answer}}'
+doc_to_text: '{{query}}'
+fewshot_split: train
+should_decontaminate: true
+doc_to_decontamination_query: "{{query}}"
+generation_kwargs:
+  until:
+    - "@@"
+  do_sample: false
+  temperature: 0.0
+  max_gen_toks: 512
+filter_list:
+  - name: "score-first"
+    filter:
+      - function: "regex"
+        regex_pattern: '(?i)\b(mitsubishi|mitsui|sumitomo|fuyo|sanwa|dkb|other)\b'
+      - function: "take_first"
+metric_list:
+  - metric: exact_match
+    ignore_case: true
+    aggregation: mean
+    higher_is_better: true
+metadata:
+  version: '1.0'
+task: JFKAI_gen
+tag: jp_new
+test_split: train

@@ -1,0 +1,1 @@
+{{ bos_token }}{% for m in messages %}{{ "[INST] <<SYS>>\nあなたは役立つアシスタントです。\n<<SYS>>\n\n" + m["content"] + " [/INST] " }}{% endfor %}

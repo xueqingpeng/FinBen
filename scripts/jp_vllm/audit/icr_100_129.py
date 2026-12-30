@@ -6,7 +6,7 @@ off={r['key']:r['accuracy'] for r in json.load(open(F+'summary.json')) if r['tas
 R={}; 
 for l in open(D+'FinBen/scripts/jp_vllm/models.tsv'):
     if l.startswith('#'): continue
-    m=l.split('\t')[0]; s=[json.loads(x) for x in open(F+m+'/samples_JFICR_gen.jsonl')]; assert len(s)==303; v=[]
+    m=l.split('\t')[0]; s=[json.loads(x) for x in open(F+'before_302/'+m+'/samples_JFICR_gen.jsonl')]; assert len(s)==303; v=[]
     for drop in(100,129):
         t=[x for x in s if x['id']!=drop]; g=[x['gold'] for x in t]; p=[x['prediction'] for x in t]; c=f1s(g,p); v+=[sum(a==b for a,b in zip(g,p))/302,sum(c)/5,c[4],p.count('-2'),sum(c[:4])/4]
     assert abs(v[5]-off[m])<1e-12

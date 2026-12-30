@@ -1,5 +1,5 @@
 """JF-TE with the official nested-term metric (jp_utils.term_nested_agg), from the stored answers of a run; no model, no request.
-Writes the scores into results.json, te_nested.md (table, change against the trial, order and tie checks) and te_nested_docs/<key>.jsonl (every document).
+The scores must equal results.json. Writes te_nested.md (table, change against the trial, order and tie checks) and te_nested_docs/<key>.jsonl (every document).
 The state before is copied to te_before_nested/ once."""
 import json,os,pathlib,random,shutil,sys
 from fractions import Fraction
@@ -54,5 +54,4 @@ if __name__=='__main__':
     for k,v,docs,_,_,_,it in Z:
         (F/'te_nested_docs'/f'{k}.jsonl').write_text(''.join(json.dumps(d,ensure_ascii=False)+'\n' for d in docs)); p=F/k/'results.json'; r=json.loads(p.read_text()); q=r['results']['JFTE']
         assert abs(q['term_max_f1,none']-U.term_max_f1_agg(it))<1e-12,k
-        if 'term_hr,none' in q: assert all(abs(U.term_hr_old_agg(it)[a]-b)<1e-12 for a,b in q['term_hr,none'].items()),k; q['term_hr_old,none']=q.pop('term_hr,none')
-        q['term_nested,none']=v; q['term_nested_note']='rescored from the stored answers'; p.write_text(json.dumps(r,indent=2,ensure_ascii=False))
+        assert q['term_nested,none']==v,(k,'results.json has other nested-term scores')

@@ -1,4 +1,4 @@
-"""Run JFICR_gen and JFTE through finlm_eval against a vLLM chat server.
+"""Run JFICR_gen, JFTE and JFKAI_gen through finlm_eval against a vLLM chat server.
 
 Prompts, regex and metrics are those of tasks/jp. The harness scores only the final answer; reasoning, finish reason and
 token counts are kept next to it. Runs in the finlm_eval environment (Python 3.11).
@@ -63,16 +63,21 @@ def split_response(resp):
     }
 
 
+def request_without_limit(payload):
+    return json.dumps({k: v for k, v in payload.items() if k != "max_tokens"}, sort_keys=True)
+
+
 def make_lm(args, log_path):
     from lm_eval.models.api_models import JsonChatStr
     from lm_eval.models.openai_completions import LocalChatCompletion
 
-    done = {}
+    done, stored = {}, {}
     if log_path.exists():
         for line in log_path.read_text().splitlines():
             r = json.loads(line)
             done[r["key"]] = r["response"]
-    log = log_path.open("a")
+            stored.setdefault(request_without_limit(r["payload"]), []).append((r["payload"]["max_tokens"], r["response"]))
+    log = None if args.stored_only else log_path.open("a")
 
     class VllmChat(LocalChatCompletion):
         def apply_chat_template(self, chat_history):
@@ -90,7 +95,13 @@ def make_lm(args, log_path):
         async def amodel_call(self, session, messages, *, generate=True, cache_keys=None, ctxlens=None, gen_kwargs=None, **kwargs):
             payload = self._create_payload(self.create_message(messages), generate=generate, gen_kwargs=dict(gen_kwargs), seed=self._seed)
             payload["return_token_ids"] = True
-            if args.context and not args.max_gen_toks:
+            if args.stored_only:  # same request, output limit as set or lowered by fit(); no server
+                found = [x for x in stored.get(request_without_limit(payload), []) if x[0] <= payload["max_tokens"]]
+                if not found and not args.context:
+                    raise SystemExit("--stored-only: a request has no stored answer")
+                payload["max_tokens"] = max(x[0] for x in found) if found else 0
+                self.not_stored += not found
+            elif args.context and not args.max_gen_toks:
                 await self.fit(session, payload)
             key = hashlib.sha256(json.dumps(payload, sort_keys=True).encode()).hexdigest()
             if key not in done and payload["max_tokens"] < 1:  # the prompt alone fills the context: not sent, never cut
@@ -110,7 +121,7 @@ def make_lm(args, log_path):
             return [split_response(done[key])[1]]
 
     lm = VllmChat(base_url=args.base_url, model=args.model, num_concurrent=args.concurrency, timeout=7200, max_retries=5, seed=args.seed)
-    lm.by_prompt = {}
+    lm.by_prompt, lm.not_stored = {}, 0
     return lm
 
 
@@ -139,6 +150,7 @@ def main():
     p.add_argument("--seed", type=int, default=1234, help="sent with every request")
     p.add_argument("--concurrency", type=int, default=64)
     p.add_argument("--limit", type=int)
+    p.add_argument("--stored-only", action="store_true", help="score the answers in responses.jsonl again, without a server; with --context, a request without an answer counts as too long for the context")
     p.add_argument("--tasks", nargs="+", choices=list(TASKS), default=list(TASKS))
     args = p.parse_args()
     if args.resolve_datasets:
@@ -165,7 +177,7 @@ def main():
         old = json.loads(old.read_text())
         for part in ("results", "configs", "versions", "n-shot", "higher_is_better", "n-samples", "group_subtasks"):
             res[part] = {**old.get(part, {}), **res.get(part, {})}
-    (args.out / "results.json").write_text(json.dumps({**res, "datasets": revisions, "limit": args.limit}, indent=2, default=handle_non_serializable, ensure_ascii=False))
+    (args.out / "results.json").write_text(json.dumps({**res, "datasets": revisions, "limit": args.limit, "scored_from_stored_answers": args.stored_only}, indent=2, default=handle_non_serializable, ensure_ascii=False))
     for task, rows in samples.items():
         with (args.out / f"samples_{task}.jsonl").open("w") as f:
             for s in sorted(rows, key=lambda s: s["doc_id"]):
@@ -174,6 +186,8 @@ def main():
                 f.write(json.dumps({"id": s["doc"]["id"], "gold": s["doc"]["answer"], **flags(task, s, answer, _parse_term_structure), **facts,
                                     "answer": answer, "reasoning": reasoning, "query": s["doc"]["query"]}, ensure_ascii=False) + "\n")
         print(task, len(rows), "rows", {k: v for k, v in res["results"][task].items() if k != "alias"}, flush=True)
+    if args.stored_only:
+        print("requests without a stored answer (too long for the context):", lm.not_stored)
     print(f"EVAL OK in {time.time() - t0:.0f}s")
 
 

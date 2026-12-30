@@ -67,7 +67,7 @@ for c in MODELS:
     runs={'JFKAI_gen':json.load(open(d+'run.json'))}; alt=next((d+f for f in ('run_icr_te.json','kai_limit512/run.json') if os.path.exists(d+f)),d+'run.json'); runs['JFICR_gen']=runs['JFTE']=json.load(open(alt)); runs['176']=json.load(open(d+'run_icr176.json'))
     R=J(d+'responses.jsonl'); by=collections.defaultdict(list)
     for r in R: by[r['payload']['messages'][0]['content']].append(r)
-    S={t:J(d+f'samples_{t}.jsonl') for t in T if os.path.exists(d+f'samples_{t}.jsonl')}; raw=len(S['JFICR_gen']); S['JFICR_gen']=[x for x in S['JFICR_gen'] if x['id']!=129]
+    S={t:J(d+f'samples_{t}.jsonl') for t in T if os.path.exists(d+f'samples_{t}.jsonl')}; raw=len(S['JFICR_gen'])
     lim={};days={};pay=collections.Counter();used=0;think=parser!='-'
     for t in T:
         if t not in S: B.append([k,t[2:].replace('_gen','')]+['n/a']*12); continue
@@ -84,7 +84,7 @@ for c in MODELS:
         top=max(L); red=sum(v for a,v in L.items() if a<top); lim[t]=top; days[t]=[datetime.datetime.fromtimestamp(f(ts)).strftime('%m-%d %H:%M') for f in (min,max)]
         B.append([k,t[2:].replace('_gen',''),len(s),sent,len(s)-long-sent+sum(x['id'] in mism for x in s if x['finish_reason']=='prompt_too_long'),len(gm),long,red,max(x['prompt_tokens'] for x in s if x['finish_reason']!='prompt_too_long'),min(L),sum(x['prompt_tokens']+x['completion_tokens']>2048 for x in s if x['finish_reason']!='prompt_too_long'),sum(x['untagged'] for x in s),sum(x.get('not_bare_label',0) for x in s) if t!='JFTE' else '–',sum(x['stop_reason']=='@@' for x in s)])
         EE.append([k,t[2:].replace('_gen',''),len(ids),chk(len(set(ids))==len(ids)==N[t] and set(ids)==set(q),(k,t,'ids')),chk(not mism and not gm,(k,t,'data')),dup,
-                   ('only 176' if t=='JFICR_gen' else 'same') if chk((sha(d+f'samples_{t}.jsonl')==before[k+f'/samples_{t}.jsonl']) if t!='JFICR_gen' else ({x['id'] for x,y in zip(J(d+'samples_JFICR_gen.jsonl'),J(F+'icr_176_before_fix/'+k+'/samples_JFICR_gen.jsonl')) if x!=y}=={176}),(k,t,'changed'))=='yes' else 'NO'])
+                   ('only 176' if t=='JFICR_gen' else 'same') if chk((sha(d+f'samples_{t}.jsonl')==before[k+f'/samples_{t}.jsonl']) if t!='JFICR_gen' else ((o3:={x['id']:x for x in J(F+'icr_176_before_fix/'+k+'/samples_JFICR_gen.jsonl')}) and {x['id'] for x in s if x!=o3[x['id']]}=={176} and set(o3)-set(ids)=={129}),(k,t,'changed'))=='yes' else 'NO'])
     assert len(pay)==1,(k,pay); pp=list(pay)[0]; r0=runs['JFICR_gen']; v=r0['versions']; ren=json.load(open(D+'FinBen/scripts/jp_vllm/audit/render/'+k+'.json')); sc=r0['serve_command']
     jobs='/'.join(dict.fromkeys(runs[t]['job'] for t in T if t in S))+' + '+runs['176']['job']+' (id 176)'
     fl=lambda x:'–' if x is None else x
@@ -94,7 +94,7 @@ for c in MODELS:
     unf=lambda s:sum(x['truncated'] and x['has_reasoning'] and x['empty_answer'] for x in s) if think else '–'; base=lambda s:[sum(x['empty_answer'] for x in s),sum(x['truncated'] for x in s),unf(s)]
     m=main[k]; s=sorted(S['JFICR_gen'],key=lambda x:x['id']); g=[ON['JFICR_gen'][x['id']]['answer'] for x in s]
     p=[(z[0] if (z:=re.findall(r'([+\-][012]|0)',x['answer'])) else '[invalid]') for x in s]; assert p==[x['prediction'] for x in s],k; odd=sum(x not in ICR+['[invalid]'] for x in p); MA[k,'icr']=(g,p)
-    h=sum(a==b for a,b in zip(g,p)); v3=[f'{h/302:.4f}',f'{MF(g,p,ICR):.4f}',f'{MF(g,p,ICR[:4]):.4f}']; chk(v3==m[:3],(k,'ICR table',v3,m[:3])); DI.append([k,f'{h}/302',*v3,p.count('[invalid]')]+base(s)+([] if not odd else [f'{odd} other']))
+    h=sum(a==b for a,b in zip(g,p)); v3=[f'{h/302:.4f}',f'{MF(g,p,ICR):.4f}',f'{MF(g,p,ICR[:4]):.4f}']; chk(v3==m[:3],(k,'ICR table',v3,m[:3])); rj=json.load(open(d+'results.json')); e=rj['results']['JFICR_gen']; chk([f'{e[z+",score-first"]:.4f}' for z in ('exact_match','macro_f1','macro_f1_4labels')]==v3 and rj['n-samples']['JFICR_gen']['effective']==302,(k,'results.json ICR')); DI.append([k,f'{h}/302',*v3,p.count('[invalid]')]+base(s)+([] if not odd else [f'{odd} other']))
     code={'+2':'A','+1':'B','0':'C','-1':'D','-2':'E'}; FI.append((k,''.join(code.get(x,'X') for x in p)))
     s=sorted(S['JFTE'],key=lambda x:x['id']); G=[ON['JFTE'][x['id']]['answer'] for x in s]; P=[x['answer'] for x in s]; tr=[]
     for a,b in zip(G,P): a,b=maxi(a,1),maxi(b,0); tr.append((len(a&b),len(b-a),len(a-b)))
@@ -108,7 +108,7 @@ for c in MODELS:
     chk(q+y==m[6:13],(k,'TE nested table',q+y,m[6:13])); chk([v7[0],*q,str(a),str(b),str(e),*y]==rn[k],(k,'te_nested.md',rn[k])); sr=json.load(open(d+'results.json'))['results']['JFTE']; chk([f"{sr['term_nested,none'][z]:.4f}" for z in ('nested_r_at_1','nested_r_at_2','nested_r_at_3','nested_r_all','nested_precision','nested_recall','nested_f1')]==q+y and f"{sr['term_max_f1,none']:.4f}"==v7[0],(k,'results.json TE')); DN.append([k,v7[0],*q,a,b,e,*y]); FN.append((k,' '.join(f'{z[1]}/{z[2]}/{z[3]}' for z in nd)))
     if 'JFKAI_gen' in S:
         s=sorted(S['JFKAI_gen'],key=lambda x:x['id']); g=[ON['JFKAI_gen'][x['id']]['answer'] for x in s]; p=[(z[0].lower() if (z:=re.findall(r'(?i)\b(mitsubishi|mitsui|sumitomo|fuyo|sanwa|dkb|other)\b',x['answer'])) else '[invalid]') for x in s]; assert p==[x['prediction'] for x in s],k
-        h=sum(a==b for a,b in zip(g,p)); v3=[f'{h/285:.4f}',f'{MF(g,p,KAI):.4f}']; chk(v3+[str(p.count('[invalid]'))]==m[17:20],(k,'KAI table',v3,m[17:])); DK.append([k,f'{h}/285',*v3,p.count('[invalid]')]+base(s)); MA[k,'kai']=(g,p)
+        h=sum(a==b for a,b in zip(g,p)); v3=[f'{h/285:.4f}',f'{MF(g,p,KAI):.4f}']; chk(v3+[str(p.count('[invalid]'))]==m[17:20],(k,'KAI table',v3,m[17:])); e=rj['results']['JFKAI_gen']; chk([f'{e[z+",score-first"]:.4f}' for z in ('exact_match','macro_f1')]==v3,(k,'results.json KAI')); DK.append([k,f'{h}/285',*v3,p.count('[invalid]')]+base(s)); MA[k,'kai']=(g,p)
         code=dict(zip(KAI,'misfwdo')); FK.append((k,''.join(code.get(x,'X') for x in p)))
     else: chk(m[17:20]==['n/a']*3,(k,'KAI n/a')); DK.append([k]+['n/a']*7); FK.append((k,'n/a'))
     A1[-1].append(len(R)); A1[-1].append(used); print(k,'done',len(bad),flush=True)
@@ -119,7 +119,7 @@ w('B',f"Rows whose prompt is not identical to `query`: {num(4)}; whose stored go
 w('D','### ICR\n'+tab(['key','correct','Acc','Macro-F1 (5)','Macro-F1 (4)','no label','empty','truncated','thinking unfinished'],DI)+'\n### TE maximal terms, and the old metrics\n'+tab(['key','TP','FP','FN','F1','P','R','pooled F1 (old)','HR@1 (old)','HR@5 (old)','HR@10 (old)','no list','empty list','empty','truncated','thinking unfinished'],DT)+'\n### TE nested\n'+tab(['key','max-F1','R@1','R@2','R@3','R no cut','TP','FP','FN','P','R','F1'],DN)+'\n### KAI\n'+tab(['key','correct','Acc','Macro-F1 (7)','no label','empty','truncated','thinking unfinished'],DK))
 txt=[]
 ids3=sorted([*ON['JFICR_gen'],129]); r=random.Random(0); gi=[ON['JFICR_gen'][i]['answer'] for i in sorted(ON['JFICR_gen'])]; gk=[x['answer'] for x in ON['JFKAI_gen'].values()]
-order3=[x['id'] for x in J(F+'qwen3-base/samples_JFICR_gen.jsonl')]; g0=[ON['JFICR_gen'][i]['answer'] for i in order3 if i!=129]; gk=[x['gold'] for x in J(F+'qwen3-base/samples_JFKAI_gen.jsonl')]
+order3=[x['id'] for x in J(F+'icr_176_before_fix/qwen3-base/samples_JFICR_gen.jsonl')]; g0=[ON['JFICR_gen'][i]['answer'] for i in order3 if i!=129]; gk=[x['gold'] for x in J(F+'qwen3-base/samples_JFKAI_gen.jsonl')]
 dr=[[y for i,y in zip(order3,[r.choice(ICR) for _ in range(303)]) if i!=129] for _ in range(200)]; dk=[[r.choice(KAI) for _ in range(285)] for _ in range(200)]
 for nm,g,L,dd in (('ICR',g0,ICR,dr),('KAI',gk,KAI,dk)):
     c=max(L,key=g.count); n=len(g); txt.append(f"{nm}: labels {dict(collections.Counter(g))}; always {c}: {g.count(c)}/{n} Acc {g.count(c)/n:.4f} Macro-F1 {MF(g,[c]*n,L):.4f}"+(f" 4-label {MF(g,[c]*n,L[:4]):.4f}" if nm=='ICR' else '')+f"; random: Acc {sum(sum(a==b for a,b in zip(g,p))/n for p in dd)/200:.4f} Macro-F1 {sum(MF(g,p,L) for p in dd)/200:.4f}"+(f" 4-label {sum(MF(g,p,L[:4]) for p in dd)/200:.4f}" if nm=='ICR' else ''))

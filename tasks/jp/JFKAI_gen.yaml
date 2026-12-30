@@ -23,6 +23,9 @@ metric_list:
     ignore_case: true
     aggregation: mean
     higher_is_better: true
+  - metric: !function jp_utils.macro_f1
+    aggregation: !function jp_utils.macro_f1_agg
+    higher_is_better: true
 metadata:
   version: '1.0'
 task: JFKAI_gen

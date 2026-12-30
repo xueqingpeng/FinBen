@@ -1,5 +1,0 @@
-{
-  "JFICR_gen": {
-    "129": "same company response as id 100 (identical without whitespace), and its label -2 does not fit how the data labels such answers; user decision of 2026-12-30: 129 is left out, 100 stays with +2. Also deleted on Hugging Face since 2026-12-30 (TheFinAI/jp-icr, 302 rows); this entry only matters for runs on the older 303 rows."
-  }
-}

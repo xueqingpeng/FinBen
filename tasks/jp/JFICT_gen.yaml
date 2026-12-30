@@ -22,6 +22,12 @@ metric_list:
   - metric: exact_match
     aggregation: mean
     higher_is_better: true
+  - metric: !function jp_utils.macro_f1
+    aggregation: !function jp_utils.macro_f1_agg
+    higher_is_better: true
+  - metric: !function jp_utils.macro_f1_4labels
+    aggregation: !function jp_utils.macro_f1_4labels_agg
+    higher_is_better: true
 metadata:
   version: '1.0'
 task: JFICR_gen

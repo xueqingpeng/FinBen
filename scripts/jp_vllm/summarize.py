@@ -13,7 +13,6 @@ p.add_argument("run", type=pathlib.Path)
 p.add_argument("--models", type=pathlib.Path, required=True)
 a = p.parse_args()
 
-EXCLUDE = json.loads((pathlib.Path(__file__).resolve().parent / "exclude.json").read_text())  # rows that are run but not scored, by id
 rows = []
 for line in a.models.read_text().splitlines():
     if line.startswith("#"):
@@ -30,10 +29,10 @@ for line in a.models.read_text().splitlines():
         s = [json.loads(x) for x in (d / f"samples_{task}.jsonl").open()]
         if task != "JFTE":
             assert abs(sum(x["correct"] for x in s) / len(s) - res[task]["exact_match,score-first"]) < 1e-9, (key, task)
-        s = [x for x in s if str(x["id"]) not in EXCLUDE.get(task, {})]
         r = {"key": key, "chain": chain, "stage": stage, "model": repo, "task": task, "n": len(s)}
         if task != "JFTE":
             r["accuracy"] = sum(x["correct"] for x in s) / len(s)
+            r.update({m: res[task][f"{m},score-first"] for m in ("macro_f1", "macro_f1_4labels") if f"{m},score-first" in res[task]})
             r["not_bare_label"] = sum(x["not_bare_label"] for x in s) / len(s)
         else:
             pairs = [(x["gold"], x["answer"]) for x in s]
@@ -56,12 +55,12 @@ for line in a.models.read_text().splitlines():
 (a.run / "summary.json").write_text(json.dumps(rows, indent=2))
 pct = lambda v: f"{100 * v:.1f}%"
 out = []
-for task, metrics in (("JFICR_gen", ["accuracy"]), ("JFTE", ["max_f1", "max_p", "max_r", "nested_r_at_1", "nested_r_at_2", "nested_r_at_3", "nested_r_all", "nested_precision", "nested_recall", "nested_f1", "max_f1_pooled_old", "hr_at_1", "hr_at_5", "hr_at_10"]), ("JFKAI_gen", ["accuracy"])):
+for task, metrics in (("JFICR_gen", ["accuracy", "macro_f1", "macro_f1_4labels"]), ("JFTE", ["max_f1", "max_p", "max_r", "nested_r_at_1", "nested_r_at_2", "nested_r_at_3", "nested_r_all", "nested_precision", "nested_recall", "nested_f1", "max_f1_pooled_old", "hr_at_1", "hr_at_5", "hr_at_10"]), ("JFKAI_gen", ["accuracy", "macro_f1"])):
     if not any(r["task"] == task for r in rows):
         continue
     rates = ["invalid", "truncated", "has_reasoning", "untagged", "loop"] + (["not_bare_label"] if task != "JFTE" else [])
     head = ["model", "n", *[m + " (old)" if m.startswith("hr_at") else m for m in metrics], *rates, "tokens median / max"]
-    out += [f"### {task}", ""] + [f"Without id {i}: {why}\n" for i, why in EXCLUDE.get(task, {}).items()]
+    out += [f"### {task}", ""]
     out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
     out += ["| " + " | ".join([r["model"].split("/")[1], str(r["n"]), *[f"{r[m]:.4f}" for m in metrics], *[pct(r[k]) for k in rates],
                                f"{r['tokens_median']:.0f} / {r['tokens_max']}"]) + " |" for r in rows if r["task"] == task]

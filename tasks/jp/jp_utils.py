@@ -19,6 +19,40 @@ from scipy.optimize import linear_sum_assignment
 
 
 # ==========================
+# Macro-F1 of the classification tasks (JF-ICR, JF-KAI)
+# ==========================
+
+def macro_f1(references, predictions):
+    """One row as (gold, prediction); the score is computed in macro_f1_agg."""
+    return references[0], predictions[0]
+
+
+def macro_f1_4labels(references, predictions):
+    """One row as (gold, prediction); the score is computed in macro_f1_4labels_agg."""
+    return references[0], predictions[0]
+
+
+def macro_f1_agg(items: List[Tuple[str, str]], leave_out: Tuple[str, ...] = ()) -> float:
+    """
+    Mean of the F1 of the labels that occur in the gold answers, without regard
+    to case. A prediction that is none of these labels (also "[invalid]", no
+    label found) is a miss of its gold label and no class of its own.
+    """
+    golds = [gold.lower() for gold, _ in items]
+    preds = [pred.lower() for _, pred in items]
+    scores = []
+    for label in sorted(set(golds) - set(leave_out)):
+        tp = sum(g == p == label for g, p in zip(golds, preds))
+        scores.append(2 * tp / (golds.count(label) + preds.count(label)))
+    return sum(scores) / len(scores) if scores else 0.0
+
+
+def macro_f1_4labels_agg(items: List[Tuple[str, str]]) -> float:
+    """JF-ICR: Macro-F1 without the F1 of the label -2 (one gold row). All rows count for the other labels."""
+    return macro_f1_agg(items, leave_out=("-2",))
+
+
+# ==========================
 # Utility functions
 # ==========================
 

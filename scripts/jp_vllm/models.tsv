@@ -1,0 +1,26 @@
+# key	chain	stage	repo	revision	reasoning_parser	recommended_sampling	prompt	gpus	max_model_len	env	tasks
+qwen3-base	Qwen3	base	Qwen/Qwen3-8B	b968826d9c46dd6066d109eabc6255188de91218	qwen3	temperature=0.6,top_p=0.95,top_k=20	-	1	40960	new	all
+qwen3-cpt	Qwen3	CPT	tokyotech-llm/Qwen3-Swallow-8B-CPT-v0.2	95c7dae19b632152dcf058df2f7b1a69fc79e36f	qwen3	temperature=0.6,top_p=0.95,top_k=20	-	1	40960	new	all
+qwen3-sft	Qwen3	SFT	tokyotech-llm/Qwen3-Swallow-8B-SFT-v0.2	496cd5558fef4af1d426e96327d7a74681063280	qwen3	temperature=0.6,top_p=0.95,top_k=20	-	1	40960	new	all
+qwen3-rl	Qwen3	RL	tokyotech-llm/Qwen3-Swallow-8B-RL-v0.2	9218f4843b6f93369a0b0999d8f58d61487ea71c	qwen3	temperature=0.6,top_p=0.95,top_k=20	-	1	40960	new	all
+gptoss-base	GPT-OSS	base	openai/gpt-oss-20b	6cee5e81ee83917806bbde320786a8fb61efebee	openai_gptoss	temperature=1.0,top_p=1.0	-	1	40960	new	all
+gptoss-cpt	GPT-OSS	CPT	tokyotech-llm/GPT-OSS-Swallow-20B-CPT-v0.2	c3b9dfe31f2ed31b5fdabf91dc5a1ede87416d58	openai_gptoss	temperature=1.0,top_p=1.0	-	1	40960	new	all
+gptoss-sft	GPT-OSS	SFT	tokyotech-llm/GPT-OSS-Swallow-20B-SFT-v0.2.1	b76b48e05beb1ac153a9fd90cc17de5bbb92fc1f	openai_gptoss	temperature=1.0,top_p=1.0	-	1	40960	new	all
+gptoss-rl	GPT-OSS	RL	tokyotech-llm/GPT-OSS-Swallow-20B-RL-v0.2	06ea7cf9a2f84a58d7c183663459128236755196	openai_gptoss	temperature=1.0,top_p=1.0	-	1	40960	new	all
+llama33-70b	Llama-3.3-70B	base	meta-llama/Llama-3.3-70B-Instruct	6f6073b423013f6a7d4d9f39144961bfbfbc386b	-	-	-	1	16384	new	all
+llama33-swallow-70b	Llama-3.3-70B	Swallow	tokyotech-llm/Llama-3.3-Swallow-70B-Instruct-v0.4	66ff64690b07545b2807293b0e24eb1e17c88da4	-	-	-	1	16384	new	all
+qwen3-235b	Qwen3 (no thinking)	235B	Qwen/Qwen3-235B-A22B-Instruct-2507-FP8	e156cb4efae43fbee1a1ab073f946a1377e6b969	-	-	-	2	16384	new	all
+qwen3-32b	Qwen3 (no thinking)	32B	Qwen/Qwen3-32B	9216db5781bf21249d130ec9da846c4624c16137	-	-	nothink	1	16384	new	all
+qwen3-14b	Qwen3 (no thinking)	14B	Qwen/Qwen3-14B	40c069824f4251a91eefaf281ebe4c544efd3e18	-	-	nothink	1	16384	new	all
+qwen3-8b-nothink	Qwen3 (no thinking)	8B	Qwen/Qwen3-8B	b968826d9c46dd6066d109eabc6255188de91218	-	-	nothink	1	16384	new	all
+qwen25-32b	Qwen2.5	teacher	Qwen/Qwen2.5-32B-Instruct	5ede1c97bbab6ce5cda5812749b4c0bdf79b18dd	-	-	-	1	16384	new	all
+qwen25-1.5b	Qwen2.5	base	Qwen/Qwen2.5-1.5B-Instruct	989aa7980e4cf806f80c7fef2b1adb7bc71aa306	-	-	-	1	16384	new	all
+tinyswallow-1.5b	Qwen2.5	TinySwallow	SakanaAI/TinySwallow-1.5B-Instruct	91e9fcc30f56d224aea84356c4d850cc4c5a3260	-	-	-	1	16384	new	all
+qwen-14b	Qwen-14B	base	Qwen/Qwen-14B	c4051215126d906ac22bb67fe5edb39a921cd831	-	-	raw	1	8192	qwen1	JFICR_gen+JFTE
+nekomata-14b	Qwen-14B	nekomata	rinna/nekomata-14b	c387cd32bff9f2ac6d3f20f4b96cc4dc2488e18d	-	-	raw	1	8192	qwen1	JFICR_gen+JFTE
+nekomata-14b-qfin	Qwen-14B	pfn-qfin	pfnet/nekomata-14b-pfn-qfin	3367667957d3623b7521fd95fd53ffc51b1fa6bc	-	-	raw	1	8192	qwen1	JFICR_gen+JFTE
+gemma3n-e4b	-	-	google/gemma-3n-E4B-it	c1221e9c62e34a43ab7ffacd1be0ea71f126ef10	-	-	-	1	16384	new	all
+finma-7b	-	-	TheFinAI/finma-7b-nlp	273b85a99b496eff78da3ca5ec288407c1f0b98f	-	-	finma	1	2048	new	JFICR_gen+JFTE
+stablelm-7b	-	-	stabilityai/japanese-stablelm-instruct-beta-7b	b7b806f5aceeb4b5ca132a9ff7924ed5d81329da	-	-	stablelm	1	4096	new	JFICR_gen+JFTE
+llama4-maverick	-	-	meta-llama/Llama-4-Maverick-17B-128E-Instruct-FP8	94125d2bd83076b21eed33119525e29eaf3894f4	-	-	-	4	16384	new	all
+deepseek-v32	-	-	deepseek-ai/DeepSeek-V3.2	a7e62ac04ecb2c0a54d736dc46601c5606cf10a6	-	-	-	4	16384	new	all

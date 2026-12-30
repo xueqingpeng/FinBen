@@ -1,0 +1,1 @@
+{"key": "stablelm-7b", "source": "templates/stablelm.jinja", "checked": 56, "token_counts_equal": 56, "before": "<s>[INST] <<SYS>>\nあなたは役立つアシスタントです。\n<<SYS>>\n\n", "after": "\n [/INST] ", "kept_verbatim": true}

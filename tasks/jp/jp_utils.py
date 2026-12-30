@@ -241,9 +241,40 @@ def term_hr_agg(items: List[Tuple[Any, Any]]) -> Dict[str, float]:
     return avg_hr
 
 
+def term_max_prf(items: List[Tuple[Any, Any]]) -> Dict[str, float]:
+    """
+    Maximal financial term precision / recall / F1, micro over documents.
+
+    Within each document the gold and the predicted maximal terms are
+    deduplicated and compared; TP, FP and FN are summed over all documents.
+    Documents with an empty gold answer count (every prediction there is an
+    FP); an answer that cannot be parsed is an empty prediction.
+    """
+    tp = fp = fn = 0
+    for gold_raw, pred_raw in items:
+        gold_max = set(_collect_maximal_terms([_parse_term_structure(gold_raw)], is_gold=True))
+        pred_max = set(_collect_maximal_terms([_parse_term_structure(pred_raw)], is_gold=False))
+        tp += len(gold_max & pred_max)
+        fp += len(pred_max - gold_max)
+        fn += len(gold_max - pred_max)
+
+    precision = tp / (tp + fp) if tp + fp else 0.0
+    recall = tp / (tp + fn) if tp + fn else 0.0
+    f1 = 2 * precision * recall / (precision + recall) if tp else 0.0
+    return {"precision": precision, "recall": recall, "f1": f1, "tp": tp, "fp": fp, "fn": fn}
+
+
 def term_max_f1_agg(items: List[Tuple[Any, Any]]) -> float:
     """
-    Aggregation function for maximal financial term micro-F1.
+    Aggregation function for maximal financial term F1 (micro over documents).
+    """
+    return float(term_max_prf(items)["f1"])
+
+
+def term_max_f1_pooled_agg(items: List[Tuple[Any, Any]]) -> float:
+    """
+    Former maximal financial term F1, kept for comparison only: the terms of
+    all documents are pooled and deduplicated before they are compared.
     """
     if not items:
         return 0.0

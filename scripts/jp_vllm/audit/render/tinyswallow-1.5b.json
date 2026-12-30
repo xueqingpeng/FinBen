@@ -1,0 +1,1 @@
+{"key": "tinyswallow-1.5b", "source": "model repository", "checked": 85, "token_counts_equal": 85, "before": "<|im_start|>system\nあなたは、Sakana AI株式会社が開発したTinySwallowです。小型ながら、誠実で優秀なアシスタントです。<|im_end|>\n<|im_start|>user\n", "after": "\n<|im_end|>\n<|im_start|>assistant\n", "kept_verbatim": true}

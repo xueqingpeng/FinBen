@@ -37,6 +37,9 @@ python "$HERE/eval_jp.py" --resolve-datasets "$OUT/datasets.json" > /dev/null
 python - "$OUT/datasets.json" <<'P'
 import json, sys
 sys.path.insert(0, "tasks/jp")
+import transformers
+if not hasattr(transformers, "AutoModelForVision2Seq"):  # gone in transformers 5; finlm_eval names it when it is imported
+    transformers.AutoModelForVision2Seq = transformers.AutoModelForImageTextToText
 import vllm, lm_eval
 from lm_eval.tasks import TaskManager, get_task_dict
 rev = json.load(open(sys.argv[1]))

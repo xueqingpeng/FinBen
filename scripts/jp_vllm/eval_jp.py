@@ -159,6 +159,10 @@ def main():
     import sys
 
     sys.path.insert(0, str(TASKS_DIR))
+    import transformers
+
+    if not hasattr(transformers, "AutoModelForVision2Seq"):  # gone in transformers 5; finlm_eval names it when it is imported
+        transformers.AutoModelForVision2Seq = transformers.AutoModelForImageTextToText
     from jp_utils import _parse_term_structure
     from lm_eval import simple_evaluate
     from lm_eval.tasks import TaskManager

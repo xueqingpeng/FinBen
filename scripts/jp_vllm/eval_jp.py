@@ -159,7 +159,7 @@ def main():
     import sys
 
     sys.path.insert(0, str(TASKS_DIR))
-    import transformers
+    import transformers.processing_utils  # transformers 5 loads itself again on this import: it comes before the name is set
 
     if not hasattr(transformers, "AutoModelForVision2Seq"):  # gone in transformers 5; finlm_eval names it when it is imported
         transformers.AutoModelForVision2Seq = transformers.AutoModelForImageTextToText

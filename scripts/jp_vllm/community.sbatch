@@ -37,7 +37,7 @@ python "$HERE/eval_jp.py" --resolve-datasets "$OUT/datasets.json" > /dev/null
 python - "$OUT/datasets.json" <<'P'
 import json, sys
 sys.path.insert(0, "tasks/jp")
-import transformers
+import transformers.processing_utils  # transformers 5 loads itself again on this import: it comes before the name is set
 if not hasattr(transformers, "AutoModelForVision2Seq"):  # gone in transformers 5; finlm_eval names it when it is imported
     transformers.AutoModelForVision2Seq = transformers.AutoModelForImageTextToText
 import vllm, lm_eval

@@ -309,7 +309,7 @@ K_VALUES = (1, 5, 10)
 
 def term_hr_old_agg(items: List[Tuple[Any, Any]]) -> Dict[str, float]:
     """
-    Former HR@K, kept for comparison only; replaced by term_nested_agg.
+    HR@K, for comparison only; the scored nested-term metric is term_nested_agg.
     Per-sample HR@K over all terms, then averaged across samples.
     K is defined in K_VALUES.
     items: list of (gold, pred)
@@ -394,7 +394,7 @@ def term_max_f1_agg(items: List[Tuple[Any, Any]]) -> float:
 
 def term_max_f1_pooled_agg(items: List[Tuple[Any, Any]]) -> float:
     """
-    Former maximal financial term F1, kept for comparison only: the terms of
+    Pooled maximal financial term F1, for comparison only: the terms of
     all documents are pooled and deduplicated before they are compared.
     """
     if not items:

@@ -39,10 +39,10 @@ for line in a.models.read_text().splitlines():
             m = term_max_prf(pairs)
             r.update(max_f1=m["f1"], max_p=m["precision"], max_r=m["recall"], max_f1_pooled_old=term_max_f1_pooled_agg(pairs))
             if abs(m["f1"] - res[task]["term_max_f1,none"]) > 1e-9:
-                print(f"{key}: results.json has another JF-TE F1 ({res[task]['term_max_f1,none']:.4f}), scored before the change to F1 per document")
+                print(f"{key}: results.json has another JF-TE F1 ({res[task]['term_max_f1,none']:.4f})")
             nested = term_nested_agg(pairs)
             if res[task].get("term_nested,none") != nested:
-                print(f"{key}: results.json has other or no nested-term scores, scored before the change of 2026-12-30")
+                print(f"{key}: results.json has other or no nested-term scores")
             r.update(nested)
             r.update(term_hr_old_agg(pairs))  # HR@K, for comparison only
         for k in ("invalid", "truncated", "has_reasoning", "untagged", "empty_answer", "loop"):

@@ -15,7 +15,7 @@ TASKS_DIR = HERE.parents[1] / "tasks" / "jp"
 TASKS = {  # dataset_path in the YAMLs, and the revision that a new run takes
     "JFICR_gen": ("TheFinAI/jp-icr", "886adb16448f74957cc445b77188238749faa7c4"),  # 301 rows
     "JFTE": ("TheFinAI/jp-te", "395a7e7f73fb3721ed53c14f565669d1ba653c93"),  # 254 rows
-    "JFKAI_gen": ("TheFinAI/jp-kai", "7e65ef4f2d5331df18573837555fd59ccbe51468"),  # 284 rows, formerly JF-KRC-3
+    "JFKAI_gen": ("TheFinAI/jp-kai", "7e65ef4f2d5331df18573837555fd59ccbe51468"),  # 284 rows
 }
 LABELS = {"JFICR_gen": r"[+\-][12]|0", "JFKAI_gen": "mitsubishi|mitsui|sumitomo|fuyo|sanwa|dkb|other"}  # classification tasks
 THINK_OPEN, THINK_CLOSE = 151667, 151668  # <think>, </think> in every Qwen3 vocabulary

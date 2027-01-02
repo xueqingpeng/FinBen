@@ -62,7 +62,7 @@ for task, metrics in (("JFICR_gen", ["accuracy", "macro_f1", "macro_f1_4labels"]
     head = ["model", "n", *[m + " (old)" if m.startswith("hr_at") else m for m in metrics], *rates, "tokens median / max"]
     out += [f"### {task}", ""]
     out += ["| " + " | ".join(head) + " |", "|" + "---|" * len(head)]
-    out += ["| " + " | ".join([r["model"].split("/")[1], str(r["n"]), *[f"{r[m]:.4f}" for m in metrics], *[pct(r[k]) for k in rates],
+    out += ["| " + " | ".join([r["model"].split("/")[-1], str(r["n"]), *[f"{r[m]:.4f}" for m in metrics], *[pct(r[k]) for k in rates],
                                f"{r['tokens_median']:.0f} / {r['tokens_max']}"]) + " |" for r in rows if r["task"] == task]
     out.append("")
 (a.run / "summary.md").write_text("\n".join(out))
